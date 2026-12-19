@@ -47,7 +47,7 @@ key, rejects a foreign key and an unsigned image, and verifies the SBOM attestat
 
 ## 6. See it on GitHub (CI only)
 - The `ci` workflow on `main`: `publish` pushes the image by digest, signs it keylessly and verifies it. Its summary shows the digest.
-- A deliberately vulnerable pull request is linked from the README; it fails the pipeline.
+- Pull request #6 is a deliberately vulnerable change, left unmerged; open its checks to see the security job fail with all three findings.
 - Verify a published image from your laptop: `make verify IMAGE=ghcr.io/avsk-net/checksum-api@sha256:<digest>`.
 
 ## Clean up

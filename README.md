@@ -27,7 +27,7 @@ pull request / push
 | Requirement | How it is met | How to see it |
 |---|---|---|
 | lint, test (matrix), SAST, build, scan, SBOM, sign, push by digest | the stages above | `.github/workflows/reusable-ci.yml` |
-| **A deliberately vulnerable change must fail** | `scripts/prove-gates.sh` injects ten separate flaws and requires the matching gate to fail **with the right message**; a real vulnerable pull request is linked below | `make prove` |
+| **A deliberately vulnerable change must fail** | `scripts/prove-gates.sh` injects ten separate flaws and requires the matching gate to fail **with the right message**; a real vulnerable pull request is linked below (PR #6) | `make prove` |
 | Actions pinned by SHA, tools pinned by digest | `check-pins.sh` fails on any movable reference; tools run as containers pinned in `tools.env` | `make gates` |
 | Least-privilege permissions, OIDC only | `permissions: {}` by default; only `publish` can write packages or mint an OIDC token; no secrets anywhere | `docs/adr/0002-identity-and-signing.md` |
 | Registry outage: retry, then fail clearly | `push-with-retry.sh`: backoff, exit 75 when down, no retry on permission errors | `scripts/tests/push_retry_test.sh` |
@@ -44,6 +44,20 @@ make image-gates              # build, scan the image, write sbom.cdx.json
 make selftest                 # the pipeline's own tests: registry outage, signing mechanics
 ```
 Step-by-step guide: [docs/local-review.md](docs/local-review.md).
+
+## Measured on GitHub Actions
+
+| | Result |
+|---|---|
+| Push to `main` (all stages, publish, sign, verify) | 173 s and 187 s wall-clock in two runs, against an 8-minute (480 s) budget |
+| Slowest stages (second run) | publish, sign and verify 95 s; image build, scan and SBOM 39 s; security scans 35 s; lint 21 s; tests 14 s each |
+| First published image | `ghcr.io/avsk-net/checksum-api@sha256:41a80d599c5b1c02cc0f6319f3456c168acb61651606a7a0cf52ba0166ab95df`, signed keylessly by `reusable-ci.yml` on `refs/heads/main`, SBOM attached as a signed attestation |
+| Check it yourself, anonymously | `make verify IMAGE=ghcr.io/avsk-net/checksum-api@sha256:41a80d599c5b1c02cc0f6319f3456c168acb61651606a7a0cf52ba0166ab95df` (a signature from any other repository is refused; I checked that too) |
+| Deliberately vulnerable pull request | [#6](https://github.com/avsk-net/secure-ci-pipeline/pull/6), left unmerged: fails the SAST, dependency (urllib3 CVE-2021-33503) and Dockerfile (DS-0002 root user) gates in one run; lint and tests pass; build and publish are skipped |
+
+These times are for a tiny app with warm caches, so they show the pipeline's own overhead (scanners, signing), not what a large
+build would cost. The red "quarantined tests" job on some runs is the deliberately flaky test failing; it is allowed to fail and
+never blocks.
 
 ## What the first run found
 
