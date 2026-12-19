@@ -1,0 +1,7 @@
+# Quarantined tests do not gate merges but are never forgotten: each entry has an owner, a reason and an expiry date.
+# `scripts/check_quarantine.py` fails the pipeline when an entry is expired or a quarantined test is not listed here.
+- test: tests/test_flaky_demo.py::test_flaky_example
+  owner: avsk-net
+  reason: demonstration of the quarantine mechanism; fails about 30% of the time on purpose
+  added: 2026-12-19
+  expires: 2027-01-31

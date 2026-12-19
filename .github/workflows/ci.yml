@@ -1,0 +1,53 @@
+---
+# The consumer of the reusable pipeline. In a real organisation this file lives in each application repo; here the demo
+# app and the pipeline share a repository, so the workflow is referenced by path. A separate repo would write
+#   uses: avsk-net/secure-ci-pipeline/.github/workflows/reusable-ci.yml@<commit sha>
+#   with: {pipeline-ref: <the same commit sha>, ...}
+name: ci
+
+on:
+  push: {branches: [main]}
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      epoch: ${{ steps.t.outputs.epoch }}
+    steps:
+      - id: t
+        run: echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+  pipeline:
+    # The ceiling for the called workflow. Inside it only the publish job can use packages: write and id-token: write.
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/reusable-ci.yml
+    with:
+      image-name: ghcr.io/${{ github.repository_owner }}/checksum-api
+      pipeline-ref: ${{ github.sha }}
+      # Pull requests build, scan and test but never publish or sign.
+      publish: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+  duration:
+    name: duration budget (8 minutes)
+    runs-on: ubuntu-24.04
+    needs: [start, pipeline]
+    if: ${{ always() }}
+    permissions: {}
+    steps:
+      - name: Compare wall-clock time with the budget
+        env: {STARTED: "${{ needs.start.outputs.epoch }}"}
+        run: |
+          elapsed=$(( $(date +%s) - STARTED ))
+          echo "pipeline wall-clock: ${elapsed}s (budget 480s)" | tee -a "$GITHUB_STEP_SUMMARY"
+          if (( elapsed > 480 )); then echo "::warning::pipeline took ${elapsed}s, over the 480s budget"; fi

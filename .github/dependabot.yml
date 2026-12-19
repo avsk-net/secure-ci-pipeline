@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Pins are only safe if they are kept fresh: Dependabot proposes the new SHA / digest / version and CI judges it.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: docker
+    directory: /app
+    schedule: {interval: weekly}
+  - package-ecosystem: pip
+    directory: /app
+    schedule: {interval: weekly}

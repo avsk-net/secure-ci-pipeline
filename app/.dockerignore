@@ -1,0 +1,7 @@
+tests
+.venv
+__pycache__
+*.pyc
+quarantine.yml
+pytest.ini
+requirements-dev.txt
