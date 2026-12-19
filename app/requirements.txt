@@ -1,6 +1,6 @@
 # Fully pinned: direct and transitive dependencies (the image scan found a vulnerable transitive starlette).
 # Regenerate: python -m venv v && v/bin/pip install fastapi 'uvicorn[standard]' && v/bin/pip freeze
-annotated-doc==0.0.6
+annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
 click==8.5.1
