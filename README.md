@@ -70,7 +70,7 @@ The pipeline was run against its own demo app before anything was published, and
   local registry (sign by digest, reject a foreign key, reject an unsigned image, verify the SBOM statement). The OIDC exchange is proven by
   the `publish` job.
 - **No SLSA provenance attestation, no admission control, no runner network hardening, single architecture.** See `docs/threat-model.md`.
-- **The verification identity is broad** (the repository owner); production would pin the workflow file and branch.
+- **Verification identity:** `verify-image.sh` pins the exact signer (`reusable-ci.yml` of this repository on `refs/heads/main`); the in-pipeline verify step pins the repository and workflow file but accepts any ref.
 - **The pipeline and the demo app share one repository.** The caller references the reusable workflow by path; the cross-repository form
   (`uses: owner/repo/.github/workflows/...@<sha>` plus `pipeline-ref`) is documented but was not exercised.
 - Local timings are from a warm cache on one laptop and say nothing about CI duration.
