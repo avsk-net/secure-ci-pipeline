@@ -21,7 +21,7 @@ downloads the pinned tool containers and the vulnerability database.
 ```bash
 make prove
 ```
-It copies the repository eleven times, injects one flaw each time, and requires the matching gate to fail **with the right message**
+It copies the repository once per flaw (ten of them) and injects one flaw each time, and requires the matching gate to fail **with the right message**
 (not just any failure): command injection, a committed token, a vulnerable dependency, `:latest` base image, root container, an action
 referenced by a tag, a failing test, an expired quarantine entry, an unregistered quarantined test. Read `scripts/prove-gates.sh` to see
 the injected flaws.

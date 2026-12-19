@@ -57,7 +57,7 @@ case "${gate}" in
   sbom)
     ref="${1:?image ref}"; out="${2:?output file}"
     trivy image --format cyclonedx --output "$(basename "${out}")" "${ref}"
-    [[ "$(dirname "${out}")" == "." ]] || mv "$(basename "${out}")" "${out}"
+    if [[ "$(realpath "$(basename "${out}")")" != "$(realpath -m "${out}")" ]]; then mv "$(basename "${out}")" "${out}"; fi
     echo "SBOM: ${out} ($("${PY}" -c "import json,sys; print(len(json.load(open(sys.argv[1]))['components']))" "${out}") components)" ;;
   *) echo "unknown gate: ${gate}" >&2; exit 2 ;;
 esac
