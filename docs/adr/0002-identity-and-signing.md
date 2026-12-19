@@ -24,8 +24,9 @@ can sign anything forever. Registry passwords are the same problem.
 ## Consequences
 - Signing needs Sigstore to be reachable. If it is not, `publish` fails after the push: an unsigned image exists in the registry
   and nothing should trust it (runbook: `registry-or-sigstore-outage.md`).
-- The verification identity in this repo is a regular expression on the repository owner. A stricter policy would pin the exact
-  workflow path and branch. It is deliberately loose here because the same identity check is used for the demo and for readers' forks.
+- The signer identity is the reusable workflow itself: `https://github.com/avsk-net/secure-ci-pipeline/.github/workflows/reusable-ci.yml@refs/heads/main`
+  (confirmed from a real run). `verify-image.sh` checks that exact string. The in-pipeline verify step matches the repository and the
+  workflow file but accepts any ref, because a consumer that pins the workflow by SHA is signed as `...@<sha>`.
 - No SLSA provenance attestation is produced (`provenance: false`); it is the next addition, see the threat model.
 - Keyless signing cannot be run on a laptop. `scripts/tests/sign_verify_test.sh` proves the mechanics with a throw-away key against a
   local registry (sign by digest, reject a foreign key, reject an unsigned image, verify the SBOM statement); the OIDC part is

@@ -3,8 +3,8 @@
 ```bash
 make verify IMAGE=ghcr.io/avsk-net/checksum-api@sha256:<digest>
 ```
-It prints who signed the image (the workflow identity and the GitHub OIDC issuer) and confirms the CycloneDX SBOM attestation. It
-refuses a tag on purpose. Find the digest in the `publish` job summary, or with `docker buildx imagetools inspect <image>:<sha>`.
+It checks that the image was signed by the exact workflow identity `https://github.com/avsk-net/secure-ci-pipeline/.github/workflows/reusable-ci.yml@refs/heads/main`
+(GitHub OIDC issuer) and that the CycloneDX SBOM attestation comes from the same identity. It refuses a tag on purpose. Find the digest in the `publish` job summary, or with `docker buildx imagetools inspect <image>:<sha>`.
 
 Read the SBOM:
 ```bash

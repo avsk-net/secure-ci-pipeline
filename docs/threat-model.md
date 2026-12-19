@@ -25,5 +25,5 @@ What can go wrong between a developer's commit and a running container, what sto
 - **Admission control.** Nothing in a cluster refuses an unsigned image. In a Kubernetes setup that is a Kyverno or Sigstore policy-controller rule.
 - **Runner hardening.** The workflow does not restrict outbound network access of the runner (for example with a harden-runner step).
 - **Single architecture.** The image is built for the runner's architecture only; multi-arch would need a build and sign per platform or an index.
-- **Verification identity is broad.** It matches the repository owner. Production would pin the workflow file and the branch.
+- **The in-pipeline verify step accepts any ref of the workflow.** `verify-image.sh` pins `refs/heads/main`; a consumer should pin the ref it expects.
 - **Keyless signing in CI is untested until the first push to `main`.** The mechanics are proven locally with a key; the OIDC exchange is not.

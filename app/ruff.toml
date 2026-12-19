@@ -1,0 +1,2 @@
+# Newer ruff no longer guesses that `notes` (under src/) is first-party; say so explicitly.
+src = ["src"]
